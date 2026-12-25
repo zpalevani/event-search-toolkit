@@ -43,11 +43,26 @@ It also fits if you:
 
 ## The challenge
 
-A person can look at an event page and spot the date, the venue and the price. To a search engine, it's mostly a block of text.
+A person can look at an event page and spot the date, the venue and the price. Google can often work these out too, but it has to interpret the page, and it can get things wrong.
 
-**Structured data** fixes that. It's a small hidden label in the page's code that says "this is an event, it starts at 6 p.m., it's at this address." Visitors never see it. Google does.
+**Structured data** spells it out. It's a small hidden label in the page's code that says "this is an event, it starts at 6 p.m., it's at this address." Visitors never see it. Google does.
 
 The catch is that a missing or broken label is invisible too. Your page looks perfectly fine, so nothing tells you there's a problem. The same goes for a sitemap that lists the wrong pages, or a page that gives Google an old address.
+
+## Does this really matter?
+
+It depends on the page. I looked at what Google and people who test this for a living say, and it's more mixed than most advice suggests.
+
+| Question | What I found |
+|---|---|
+| Will it raise my ranking? | **No.** Google's John Mueller has [said so directly](https://www.seroundtable.com/google-structured-data-ranking-39232.html) |
+| Will it get me into AI answers? | **Don't count on it.** Google says it [isn't required](https://developers.google.com/search/docs/appearance/ai-features) for its AI features. Ahrefs followed [1,885 pages that added labels](https://ahrefs.com/blog/schema-ai-citations/) and saw no real gain, though all of them were already being mentioned in AI answers |
+| Can it bring more visitors? | **Sometimes.** It depends on the type. In SearchPilot's tests, review labels brought [about 20% more search traffic](https://www.searchpilot.com/resources/case-studies/seo-split-test-lessons-adding-price-review-schema-product-pages) on one site, while article labels had [no clear effect](https://www.searchpilot.com/resources/case-studies/will-adding-article-schema-impact-organic-traffic) |
+| So what is it good for? | **Making a page eligible for special results**, like [event listings](https://developers.google.com/search/docs/appearance/structured-data/event) |
+
+**If you run in-person public events, start there.** That's the strongest reason to do this. Article and profile labels are cheap to add, but I wouldn't expect a jump in traffic from them.
+
+*I checked these sources in December 2026.*
 
 ## The solution
 
