@@ -143,6 +143,47 @@ python compare_search.py examples/sample-before.csv examples/sample-after.csv
 
 ---
 
+## Keeping it working
+
+Labels are easy to forget because you can't see them on the page. This is the routine.
+
+### Right after you publish a label
+
+1. Run `check_site.py` on your live site to confirm the label is really there.
+2. Test the live address in the [Rich Results Test](https://search.google.com/test/rich-results).
+3. Open [Search Console](https://search.google.com/search-console), paste the page's address into the top search bar and press Enter.
+4. Click **Request indexing**. Once is enough. Asking again doesn't speed it up.
+5. Write down the date, so you know where "before" ends and "after" starts.
+
+**Easy to miss:** "URL is on Google" doesn't mean Google has seen your change. It may still have the older version. When I inspected my homepage right after adding the label, it was already indexed, but only **HTTPS** was listed under **Enhancements & Experience**.
+
+### A few days later
+
+Inspect the same address again and check two things:
+
+- **Page indexing → Last crawl** shows a date after you published.
+- Your label type, such as **Profile page** or **Events**, is listed under **Enhancements & Experience**.
+
+If the last crawl is still older than your change, give it more time.
+
+### When something changes
+
+| What changed | What to do |
+|---|---|
+| You added a page | Add it to your sitemap, then run the check |
+| You redesigned the site or changed a template | Run the check on every page, because labels can disappear without any visible sign |
+| An event moved or has a new time | Update the spreadsheet, make the page again and republish it |
+| An event was canceled | Keep the page and change `EventScheduled` to `EventCancelled` in its label by hand. The script doesn't do this yet |
+| Your name, links or bio changed | Update `profile.json` and replace the old label. Don't add a second one |
+
+### Once a month
+
+- Run the check again and fix anything marked **Fix**.
+- Look in Search Console for new errors.
+- Compare your search numbers, using two date ranges of the same length.
+
+---
+
 ## Results so far
 
 | | Pages with a working label |
