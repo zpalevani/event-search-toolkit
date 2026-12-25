@@ -147,7 +147,7 @@ python compare_search.py examples/sample-before.csv examples/sample-after.csv
 |---|---|
 | My live site, December 25, 2026 | 3 of 7 |
 | Test copy with a profile label added | 4 of 7 |
-| Live site after publishing | Not done yet |
+| My live site, after adding the label to my homepage | TBD |
 | Change in clicks and impressions | Not measured yet |
 
 ![Report showing 4 of 7 pages with a working label on a test copy](docs/screenshots/site-check-test-copy.png)
