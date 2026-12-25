@@ -1,0 +1,5 @@
+name,description,start,end,venue,street,city,region,postal_code,country,organizer,price,currency,ticket_url,image
+Sample: AI for Operations Teams,A hands-on session on picking one workflow to automate.,2027-03-10T18:00-05:00,2027-03-10T20:00-05:00,Example Library,100 Example Street,Ottawa,ON,K1A 0A1,CA,Example Meetup,0,CAD,https://example.com/ai-for-ops,https://example.com/ai-for-ops.jpg
+Sample: Human in the Loop Workshop,Decide what AI may do alone and where people step in.,2027-04-14T09:00-04:00,2027-04-14T12:00-04:00,Example Hall,200 Example Avenue,Halifax,NS,B3H 0A1,CA,Example Meetup,25,CAD,https://example.com/human-in-the-loop,https://example.com/human-in-the-loop.jpg
+Sample: Event With No Address,Left broken on purpose so you can see the check work.,2027-05-05T18:00-04:00,2027-05-05T19:00-04:00,Somewhere Downtown,,,,,,Example Meetup,0,CAD,https://example.com/no-address,
+Sample: Event That Ends Before It Starts,Also broken on purpose.,2027-06-02T18:00-04:00,2027-06-02T16:00-04:00,Example Hall,200 Example Avenue,Halifax,NS,B3H 0A1,CA,Example Meetup,0,CAD,https://example.com/time-travel,

@@ -1,0 +1,186 @@
+# Event Search Toolkit
+
+**I wanted to know if Google understands my website. For 4 of my 7 pages, it was left to guess.**
+
+By [Zara Palevani](https://zarapalevani.com/) · Personal search experiment · December 2026
+
+Three small Python scripts that check your pages for search labels, create the missing ones, and compare your search numbers before and after. It's free, and there's nothing extra to install beyond Python.
+
+![Report showing 3 of 7 pages with a working label](docs/screenshots/site-check-before.png)
+
+*My own site on December 25, 2026, before any changes.*
+
+---
+
+## Is this for you?
+
+**If you run a small website, portfolio or event page, and you publish good work but can't tell whether Google understands it, this is for you.**
+
+It also fits if you:
+
+- host talks, workshops or meetups and want them to be eligible for Google's event listings
+- keep your events in a spreadsheet and don't want to write code for each one
+- want to see what's missing before you pay for an SEO tool
+
+**It's not for you if** you run a large online store, your events are online only, or you want a promise of higher rankings. Nobody can honestly give you that last one.
+
+---
+
+## Bottom line
+
+- **The check works.** It read all 7 pages on my site and found 3 with labels and 4 without.
+- **One label was worth adding.** On a test copy of my site, a profile label on the homepage took me from 3 of 7 to 4 of 7.
+- **The other three pages can stay as they are.** They're interactive tools, not events, articles or profiles. A wrong label is worse than no label.
+- **I don't have traffic results yet.** The new label isn't on my live site. When I have real numbers, they'll go here, good or bad.
+
+---
+
+## The challenge
+
+A person can look at an event page and spot the date, the venue and the price. To a search engine, it's mostly a block of text.
+
+**Structured data** fixes that. It's a small hidden label in the page's code that says "this is an event, it starts at 6 p.m., it's at this address." Visitors never see it. Google does.
+
+The catch is that a missing or broken label is invisible too. Your page looks perfectly fine, so nothing tells you there's a problem.
+
+## The solution
+
+| Step | Script | What it does |
+|---|---|---|
+| 1. Check | `check_site.py` | Reads your pages and reports which have working labels |
+| 2. Create | `make_labels.py` | Turns a spreadsheet of events, or a short profile, into labels |
+| 3. Compare | `compare_search.py` | Puts two Search Console exports side by side |
+
+## Scope
+
+**Covered:** events, articles and personal profiles, on sites of up to 50 pages.
+
+**Not covered:** products, recipes, ticket sales, or a live connection to Search Console. The scripts never change your website. You decide what gets published.
+
+---
+
+## Try it yourself
+
+You need [Python](https://www.python.org/downloads/) 3.11 or newer. I ran this on Windows with Python 3.13.
+
+### 1. Get the files
+
+```
+git clone https://github.com/zpalevani/event-search-toolkit.git
+cd event-search-toolkit
+```
+
+No Git? Click the green **Code** button on GitHub, choose **Download ZIP**, unzip it, and open a terminal in that folder.
+
+### 2. Check your site
+
+You need your **sitemap**, a file that lists your pages. It's usually your address plus `/sitemap.xml`.
+
+```
+python check_site.py https://your-site.com/sitemap.xml
+```
+
+Open `output/report.html` to see the results. **Fix** means something is broken. **No label** means Google has to work it out alone.
+
+### 3. Create event labels
+
+Start with my sample file, which has two good events and two I broke on purpose:
+
+```
+python make_labels.py events examples/events.csv --sample
+```
+
+```
+Skipped line 4 (Sample: Event With No Address): Venue has no address
+Skipped line 5 (Sample: Event That Ends Before It Starts): Event ends before it starts
+Made 2 of 4 event pages in output\events
+```
+
+The two broken events never become pages, so the mistake is caught before Google sees it.
+
+![A sample event page with date, venue and price](docs/screenshots/sample-event-page.png)
+
+For your own events, copy `examples/events.csv`, replace the rows, and leave out `--sample`. That option adds the yellow banner and hides the page from Google, so fake events don't end up in search.
+
+Write times like `2027-03-10T18:00-05:00`. The last part is the time zone, and it's easy to miss.
+
+### 4. Create a profile label
+
+Edit `examples/profile.json` with your own name and links, then run:
+
+```
+python make_labels.py profile examples/profile.json
+```
+
+Paste the contents of `output/profile-label.html` inside the `<head>` of your About page. A homepage works too, if the page is mainly about you.
+
+### 5. Test it with Google before you publish
+
+My check covers the basics. Google has the final say, so paste your page's code into the [Rich Results Test](https://search.google.com/test/rich-results) first.
+
+### 6. Measure what changed
+
+[Search Console](https://search.google.com/search-console) is Google's free tool that shows how often your pages appear in search and get clicked.
+
+1. **Before** you publish, open **Performance → Search results**, pick a date range, and choose **Export → CSV**.
+2. Publish your labels.
+3. Wait, then export again with a range of the same length.
+4. Unzip both into a folder called `private`, then compare them:
+
+```
+python compare_search.py private/before/Pages.csv private/after/Pages.csv
+```
+
+To see how it looks first, use the made-up numbers I included:
+
+```
+python compare_search.py examples/sample-before.csv examples/sample-after.csv
+```
+
+**Keep your exports private.** They can include what real people typed into Google. The `private` folder is set up so Git ignores it.
+
+---
+
+## Results so far
+
+| | Pages with a working label |
+|---|---|
+| My live site, December 25, 2026 | 3 of 7 |
+| Test copy with a profile label added | 4 of 7 |
+| Live site after publishing | Not done yet |
+| Change in clicks and impressions | Not measured yet |
+
+![Report showing 4 of 7 pages with a working label on a test copy](docs/screenshots/site-check-test-copy.png)
+
+*The test copy on my laptop, not my live site.*
+
+## What I learned
+
+- **Online-only events don't count.** Google's event listings need a physical place. Invite-only and members-only events don't qualify either.
+- **Every event needs its own page.** One page listing all your talks won't work for event listings.
+- **Labels don't guarantee anything.** They make a page eligible. Google still decides what to show.
+- **7 of 7 isn't the goal.** The right label on the right page is.
+
+## The honest trade-off
+
+Labels help Google read your page. They don't make the page worth reading. And if your clicks go up afterwards, that alone doesn't prove the labels did it, because seasons, new posts and Google itself all change too. On a small site, a handful of visitors can swing the numbers.
+
+---
+
+## Tools and links
+
+| Tool | What I use it for |
+|---|---|
+| [Python](https://www.python.org/) | Runs the three scripts |
+| [Schema.org Event](https://schema.org/Event) | The shared vocabulary for labels |
+| [Google's event guide](https://developers.google.com/search/docs/appearance/structured-data/event) | The rules behind the event check |
+| [Google's article guide](https://developers.google.com/search/docs/appearance/structured-data/article) | The rules behind the article check |
+| [Google's profile guide](https://developers.google.com/search/docs/appearance/structured-data/profile-page) | The rules behind the profile check |
+| [Rich Results Test](https://search.google.com/test/rich-results) | Google's own check before publishing |
+| [Search Console](https://search.google.com/search-console) | Clicks and impressions |
+
+Changing the scripts? Run the tests first: `python -m unittest discover tests`
+
+## More from me
+
+[Website](https://zarapalevani.com/) · [LinkedIn](https://www.linkedin.com/in/zara-palevani/) · [X](https://x.com/zarapalevani) · [How I work](https://github.com/zpalevani/working-with-zara)
