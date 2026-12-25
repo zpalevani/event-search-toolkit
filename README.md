@@ -22,7 +22,9 @@ It also fits if you:
 - keep your events in a spreadsheet and don't want to write code for each one
 - want to see what's missing before you pay for an SEO tool
 
-**It's not for you if** you run a large online store, your events are online only, or you want a promise of higher rankings. Nobody can honestly give you that last one.
+**It's not for you if** you run a large online store, your events are online only\*, or you want a promise of higher rankings. Nobody can honestly give you that last one.
+
+\* **Why not online events?** It's Google's rule, not a limit of this toolkit. [Google's event guide](https://developers.google.com/search/docs/appearance/structured-data/event#content-guidelines) says: "Events must take place in a physical location." An in-person event that's also streamed can still qualify if you use the real venue's address. Your online event page can still show up as a normal search result, just not in the event listings. Please don't add a made-up address to get around this, because it gives Google false information.
 
 ---
 
@@ -219,7 +221,7 @@ I ran the [Rich Results Test](https://search.google.com/test/rich-results) on De
 
 ## What I learned
 
-- **Online-only events don't count.** Google's event listings need a physical place. Invite-only and members-only events don't qualify either.
+- **Online-only events don't count.\*** Google's event listings need a physical place ([why](#is-this-for-you)). Invite-only and members-only events don't qualify either.
 - **Every event needs its own page.** One page listing all your talks won't work for event listings.
 - **Labels don't guarantee anything.** They make a page eligible. Google still decides what to show.
 - **7 of 7 isn't the goal.** The right label on the right page is.
