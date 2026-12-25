@@ -172,7 +172,8 @@ If the last crawl is still older than your change, give it more time.
 |---|---|
 | You added a page | Add it to your sitemap, then run the check |
 | You redesigned the site or changed a template | Run the check on every page, because labels can disappear without any visible sign |
-| An event moved or has a new time | Update the spreadsheet, make the page again and republish it |
+| An event has a new venue | Update the spreadsheet, make the page again and republish it |
+| An event has a new date or time | Do the same, then follow Google's [rescheduled example](https://developers.google.com/search/docs/appearance/structured-data/event#rescheduled) to add the old date by hand. The script doesn't do this yet |
 | An event was canceled | Keep the page and change `EventScheduled` to `EventCancelled` in its label by hand. The script doesn't do this yet |
 | Your name, links or bio changed | Update `profile.json` and replace the old label. Don't add a second one |
 
