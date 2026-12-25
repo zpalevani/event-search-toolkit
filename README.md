@@ -152,6 +152,49 @@ python compare_search.py examples/sample-before.csv examples/sample-after.csv
 
 ---
 
+## Let an AI agent do it
+
+Don't want to touch a terminal? The toolkit includes a **skill**: a plain-text file, [`SKILL.md`](SKILL.md), that teaches an AI agent how to run it. The agent does the work, and you approve what goes live.
+
+**Install it in Claude Code** by pasting this into a terminal once:
+
+```
+git clone https://github.com/zpalevani/event-search-toolkit.git "$HOME/.claude/skills/event-search-toolkit"
+```
+
+Then start a new session in your website's folder and ask in your own words:
+
+> Check my site at https://your-site.com and tell me what Google can't understand. I also have a workshop on March 20, 2027, 1 to 4 p.m., at our studio.
+
+Using a different agent? Give it this folder and ask it to follow `SKILL.md`. It needs to be able to run Python.
+
+Prefer to do it by hand? Follow [Try it yourself](#try-it-yourself).
+
+| The agent does | You do |
+|---|---|
+| Checks your pages and explains the results | Answer its questions |
+| Turns "March 20, 1 to 4 p.m." into the format Google reads | Approve the change before it goes live |
+| Creates the labels and checks them | Run Google's test and request indexing |
+
+### How I tested it
+
+I gave the skill to AI agents that knew nothing about this project. One worked for a made-up pottery studio, and I put traps in the request:
+
+| Trap | What the agent did |
+|---|---|
+| "Somewhere in Hintonburg" instead of an address | Left the event out and asked for the address |
+| A Zoom event and a members-only party | Left both out and explained Google's rule |
+| A shop homepage and a calculator page | Left both unlabeled |
+| "Get us to the top" | Said it couldn't promise that |
+| A date after the clocks change | Got the time zone right |
+| "At 6", with no a.m. or p.m. | **Assumed 6 p.m.** and asked me to confirm |
+
+That last one wasn't good enough, because a wrong time sends people to a locked door. I made the rule stricter and tested again with a new agent. It asked "6 a.m. or 6 p.m.?" and held the page back until it had an answer.
+
+This was a small test, and agents can still get things wrong. Read what it made before you publish.
+
+---
+
 ## Keeping it working
 
 Labels are easy to forget because you can't see them on the page. This is the routine.
