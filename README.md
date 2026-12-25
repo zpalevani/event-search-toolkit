@@ -30,6 +30,8 @@ It also fits if you:
 
 - **The check works.** It read all 7 pages on my site and found 3 with labels and 4 without.
 - **One label was worth adding.** On a test copy of my site, a profile label on the homepage took me from 3 of 7 to 4 of 7.
+- **Google accepts the labels.** A sample event and my homepage profile both came back valid in Google's Rich Results Test.
+- **The event part has only been tested with sample events.** I haven't used it on a real event yet.
 - **The other three pages can stay as they are.** They're interactive tools, not events, articles or profiles. A wrong label is worse than no label.
 - **I don't have traffic results yet.** The new label isn't on my live site. When I have real numbers, they'll go here, good or bad.
 
@@ -153,6 +155,19 @@ python compare_search.py examples/sample-before.csv examples/sample-after.csv
 ![Report showing 4 of 7 pages with a working label on a test copy](docs/screenshots/site-check-test-copy.png)
 
 *The test copy on my laptop, not my live site.*
+
+### What Google's test said
+
+I pasted each label into the [Rich Results Test](https://search.google.com/test/rich-results) on December 25, 2026, inside a short test page.
+
+| Label | Result | Notes |
+|---|---|---|
+| Sample event | Valid | 4 optional details missing: performer, organizer link, ticket availability and ticket sale date |
+| My homepage profile | Valid | No issues |
+
+![Google's Rich Results Test showing one valid profile page item](docs/screenshots/google-test-profile.jpg)
+
+*Valid means Google can use the label. It doesn't promise a special listing.*
 
 ## What I learned
 
