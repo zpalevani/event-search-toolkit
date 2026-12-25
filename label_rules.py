@@ -20,7 +20,8 @@ def as_list(value):
 
 
 def label_types(label):
-    return {str(name) for name in as_list(label.get("@type"))}
+    # Some sites write the full address, such as https://schema.org/Event.
+    return {str(name).rsplit("/", 1)[-1] for name in as_list(label.get("@type"))}
 
 
 def parse_date(text):

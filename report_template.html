@@ -9,6 +9,9 @@
     body { font: 16px/1.5 system-ui, sans-serif; color: #1d2433; background: #f6f5f1; margin: 0; }
     main { max-width: 1080px; margin: 0 auto; padding: 40px 24px; }
     h1 { margin: 0; font-size: 30px; }
+    h2 { font-size: 20px; margin: 32px 0 12px; }
+    a { color: #1f4e8c; }
+    .count { width: 60px; font-size: 24px; font-weight: 700; text-align: right; }
     .score { font-size: 22px; margin: 16px 0 24px; }
     .table { overflow-x: auto; background: #fff; border: 1px solid #dcd9d0; border-radius: 8px; }
     table { width: 100%; border-collapse: collapse; }
@@ -27,14 +30,12 @@
     <h1>Label check</h1>
     <div>{{source}} · {{date}}</div>
     <p class="score"><b>{{labeled}} of {{total}}</b> pages have a working label</p>
-    <div class="table">
-      <table>
-        <thead><tr><th>Status</th><th>Label</th><th>Page</th><th>What to do</th></tr></thead>
-        <tbody>
-{{rows}}
-        </tbody>
-      </table>
-    </div>
+    <h2>What to do, in order</h2>
+    <div class="table"><table><tbody>
+{{summary}}
+    </tbody></table></div>
+    <p>Page types are guesses from each page's address and wording. Look at a page before you label it.</p>
+{{sections}}
   </main>
 </body>
 </html>

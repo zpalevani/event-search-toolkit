@@ -8,7 +8,7 @@ In a startup, the website often lands on the desk of someone in operations. This
 
 **Start here:** [Let an AI agent do it](#let-an-ai-agent-do-it) · [Try it yourself](#try-it-yourself)
 
-![Report listing each page, whether it has a label, and what to do next](docs/screenshots/site-check-before.png)
+![Report grouping pages by what to do next](docs/screenshots/report-example.png)
 
 *The report you get. This one is from [my own test](MY_TEST.md).*
 
@@ -42,7 +42,7 @@ The catch is that a missing or broken label is invisible too. Your page looks pe
 
 | Step | Script | What it does |
 |---|---|---|
-| 1. Check | `check_site.py` | Reads your pages and reports which have working labels |
+| 1. Check | `check_site.py` | Reads your pages, finds the labels, and groups what's left into a short to-do list |
 | 2. Create | `make_labels.py` | Turns a spreadsheet of events, or a short profile, into labels |
 | 3. Compare | `compare_search.py` | Puts two Search Console exports side by side |
 
@@ -112,7 +112,20 @@ You need your **sitemap**, a file that lists your pages. It's usually your addre
 python check_site.py https://your-site.com/sitemap.xml
 ```
 
-Open `output/report.html` to see the results. **Fix** means something is broken. **No label** means Google has to work it out alone.
+Open `output/report.html` to see the results. It groups your pages by what to do, with the most useful first:
+
+| Group | What it means |
+|---|---|
+| **Fix a broken label** | A label is there, but Google can't use it |
+| **Add a label** | The page looks like an upcoming event, an article or news |
+| **Consider a profile label** | It looks like an About page |
+| **Check the event date** | It looks like an event, but the date isn't clear |
+| **Look at by hand** | The page type isn't clear, and it may not need a label |
+| **Leave alone** | A past event, a webinar or a list of pages |
+
+**These are guesses.** They come from the page's address and wording, in English only, so look at a page before you label it.
+
+The check reads the two common label formats, JSON-LD and microdata. It can't see labels that are added after the page loads. If a result surprises you, test that page in the [Rich Results Test](https://search.google.com/test/rich-results).
 
 ### 3. Create event labels
 

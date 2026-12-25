@@ -28,11 +28,18 @@ For website files on this computer, pass a folder instead. It reads the `.html` 
 
 Tell the owner how many pages have a working label, which pages need one, and which should be left alone. Look at a page before deciding what it is.
 
-| Status | Meaning |
+The results come grouped by action, most useful first. Treat the page types as guesses, because they come from the address and wording, in English only.
+
+| Group | What to do |
 |---|---|
-| Labeled | Has a working label. Tips are optional |
-| No label | Add one only if the page is an event, article or profile |
-| Fix | A label is broken or missing something required |
+| Fix a broken label | Do these first |
+| Add an event, article or news article label | Confirm the type on the page. If many pages share a template, change the template once |
+| Consider a profile label | Only if the page is mainly about one person or organization |
+| Check the event date | Find the date on the page or ask the owner. Label it only if it's still to come |
+| Look at by hand | Open the page. Most of these need no label |
+| Leave alone | Past events, webinars and list pages. Speak up if the page shows this guess is wrong |
+
+The check can't see labels added after a page loads. Before telling an owner that a whole site has no labels, suggest testing one page in Google's Rich Results Test. The check stops at 50 pages, so say when you've only seen part of a site.
 
 ## Step 2: Create the labels
 
@@ -81,7 +88,7 @@ It belongs on an About page. A personal site's homepage works too, if it's mainl
 
 ### Articles
 
-The scripts check article labels but don't create them. Write a `BlogPosting` label by hand, using only the headline, author, dates and image already on the page. Then run the check.
+The scripts check article labels but don't create them. Write a `BlogPosting` label by hand, or `NewsArticle` for news and press releases, using only the headline, author, dates and image already on the page. Then run the check.
 
 ## Step 3: Get a yes, then publish
 

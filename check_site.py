@@ -7,110 +7,74 @@ Usage:
 
 import argparse
 import html
-import json
 import sys
 import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ElementTree
 from datetime import date
-from html.parser import HTMLParser
 from pathlib import Path
 
-from label_rules import as_list, check_label
+from label_rules import check_label, label_types
+from page_reader import read_page
+from page_type import ACTIONS, DONE, FIX, event_is_over, suggest
 
 MAX_PAGES = 50
 PAUSE_SECONDS = 1
+NO_DESCRIPTION = "Add a meta description"
 # Some hosts block Python's default name, so identify as a plain checker.
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; simple-label-checker)"}
 
 
-class PageReader(HTMLParser):
-    """Collects only the parts of a page that this check needs."""
-
-    def __init__(self):
-        super().__init__()
-        self.title = ""
-        self.has_description = False
-        self.has_canonical = False
-        self.is_hidden = False
-        self.label_texts = []
-        self._inside = None
-
-    def handle_starttag(self, tag, attrs):
-        values = {name: (value or "") for name, value in attrs}
-        if tag == "title" and not self.title:
-            self._inside = "title"
-        elif tag == "script" and values.get("type", "").lower() == "application/ld+json":
-            self._inside = "label"
-            self.label_texts.append("")
-        elif tag == "meta" and values.get("name", "").lower() == "description":
-            self.has_description = bool(values.get("content", "").strip())
-        elif tag == "meta" and values.get("name", "").lower() == "robots":
-            self.is_hidden = "noindex" in values.get("content", "").lower()
-        elif tag == "link" and "canonical" in values.get("rel", "").lower().split():
-            self.has_canonical = bool(values.get("href"))
-
-    def handle_endtag(self, tag):
-        if tag in ("title", "script"):
-            self._inside = None
-
-    def handle_data(self, data):
-        if self._inside == "title":
-            self.title += data
-        elif self._inside == "label":
-            self.label_texts[-1] += data
-
-
-def read_labels(label_texts):
-    """Turn label text into data. Returns (labels, problems)."""
-    labels, problems = [], []
-    for text in label_texts:
-        try:
-            content = json.loads(text)
-        except json.JSONDecodeError:
-            problems.append("A label is broken (not valid JSON)")
-            continue
-        for item in as_list(content):
-            if isinstance(item, dict):
-                nested = [child for child in as_list(item.get("@graph")) if isinstance(child, dict)]
-                labels.extend(nested or [item])
-    return labels, problems
-
-
-def check_page(address, page_html):
-    reader = PageReader()
-    reader.feed(page_html)
-    labels, problems = read_labels(reader.label_texts)
-    kinds, tips = [], []
+def check_page(address, page_html, today=None):
+    today = today or date.today()
+    reader, labels, problems = read_page(page_html)
+    kinds, other_types, tips = [], set(), []
+    is_past_event = False
 
     for label in labels:
         kind, label_problems, label_tips = check_label(label)
         if kind:
             kinds.append(kind)
+        else:
+            other_types |= label_types(label)
+        if kind == "Event" and event_is_over(label, today):
+            is_past_event = True
+            continue
         problems.extend(label_problems)
         tips.extend(label_tips)
 
-    if not kinds and not problems:
-        tips.append("If this is an event, article or profile, add that label. If not, leave it")
+    if problems:
+        status, action, reason = "Fix", FIX, ""
+    elif kinds:
+        status, action, reason = "Labeled", DONE, ""
+        if is_past_event:
+            reason = "The event in this label is over. Nothing to add"
+    else:
+        status = "No label"
+        # Saved copies have file names, so prefer the address the page gives for itself.
+        action, reason = suggest(reader.canonical or address, reader.title, reader.text, reader.is_marked_article, today)
+
+    # Image labels are too common, and too minor, to be worth listing.
+    other_types -= {"", "ImageObject"}
+    if other_types:
+        tips.append(f"Also has labels this tool doesn't check: {', '.join(sorted(other_types))}")
+    if reader.has_unreadable_labels:
+        tips.append("Has labels in a format this tool can't read (RDFa). Use Google's Rich Results Test")
     if not reader.has_description:
-        tips.append("Add a meta description")
-    if not reader.has_canonical:
+        tips.append(NO_DESCRIPTION)
+    if not reader.canonical:
         tips.append("Add a canonical tag (the page's main address)")
     if reader.is_hidden:
         tips.append("Page is hidden from Google (noindex)")
 
-    if problems:
-        status = "Fix"
-    elif kinds:
-        status = "Labeled"
-    else:
-        status = "No label"
     return {
         "address": address,
-        "title": reader.title.strip(),
+        "title": reader.title,
         "status": status,
         "kinds": sorted(set(kinds)),
+        "action": action,
+        "reason": reason,
         "problems": problems,
         "tips": tips,
     }
@@ -148,6 +112,7 @@ def check_sitemap(sitemap_url):
         except (urllib.error.URLError, TimeoutError, ValueError) as error:
             results.append({
                 "address": address, "title": "", "status": "Fix", "kinds": [],
+                "action": FIX, "reason": "",
                 "problems": [f"Page didn't load: {error}"], "tips": [],
             })
         time.sleep(PAUSE_SECONDS)
@@ -163,30 +128,64 @@ def check_folder(folder):
     ]
 
 
+def group_by_action(results):
+    """Return (action, pages) pairs, most useful first, skipping empty groups."""
+    groups = [(action, [result for result in results if result["action"] == action]) for action in ACTIONS]
+    return [(action, pages) for action, pages in groups if pages]
+
+
+def count_missing_descriptions(results):
+    return sum(NO_DESCRIPTION in result["tips"] for result in results)
+
+
 def print_results(results):
-    for result in results:
-        kinds = ", ".join(result["kinds"]) or "-"
-        print(f"[{result['status']:<8}] {kinds:<8} {result['address']}")
-        for problem in result["problems"]:
-            print(f"             fix: {problem}")
-        for tip in result["tips"]:
-            print(f"             tip: {tip}")
+    for action, pages in group_by_action(results):
+        print(f"\n{action} ({len(pages)}): {ACTIONS[action]}")
+        for result in pages:
+            kinds = f" [{', '.join(result['kinds'])}]" if result["kinds"] else ""
+            print(f"  {result['address']}{kinds}")
+            if result["reason"]:
+                print(f"      why: {result['reason']}")
+            for problem in result["problems"]:
+                print(f"      fix: {problem}")
+            for tip in result["tips"]:
+                print(f"      tip: {tip}")
     labeled = sum(result["status"] == "Labeled" for result in results)
     print(f"\n{labeled} of {len(results)} pages have a working label.")
+    print("Page types are guesses. Look at a page before you label it.")
+
+
+def page_row(result):
+    notes = [f"<li>{html.escape(result['reason'])}</li>"] if result["reason"] else []
+    notes += [f"<li><b>Fix:</b> {html.escape(text)}</li>" for text in result["problems"]]
+    notes += [f"<li>{html.escape(text)}</li>" for text in result["tips"]]
+    style = result["status"].lower().replace(" ", "-")
+    label = f"{result['status']}: {', '.join(result['kinds'])}" if result["kinds"] else result["status"]
+    return (
+        f"<tr><td><span class='{style}'>{html.escape(label)}</span></td>"
+        f"<td><b>{html.escape(result['title'])}</b><br>{html.escape(result['address'])}</td>"
+        f"<td><ul>{''.join(notes) or '<li>Nothing to do</li>'}</ul></td></tr>"
+    )
 
 
 def write_report(results, source, report_path):
     labeled = sum(result["status"] == "Labeled" for result in results)
-    rows = []
-    for result in results:
-        notes = [f"<li><b>Fix:</b> {html.escape(text)}</li>" for text in result["problems"]]
-        notes += [f"<li>{html.escape(text)}</li>" for text in result["tips"]]
-        style = result["status"].lower().replace(" ", "-")
-        rows.append(
-            f"<tr><td><span class='{style}'>{result['status']}</span></td>"
-            f"<td>{html.escape(', '.join(result['kinds']) or 'None')}</td>"
-            f"<td><b>{html.escape(result['title'])}</b><br>{html.escape(result['address'])}</td>"
-            f"<td><ul>{''.join(notes) or '<li>Nothing to do</li>'}</ul></td></tr>"
+    summary, sections = [], []
+    for number, (action, pages) in enumerate(group_by_action(results), start=1):
+        summary.append(
+            f"<tr><td class='count'>{len(pages)}</td><td><a href='#group-{number}'><b>{action}</b></a>"
+            f"<br>{html.escape(ACTIONS[action])}</td></tr>"
+        )
+        rows = "\n".join(page_row(result) for result in pages)
+        sections.append(
+            f"<h2 id='group-{number}'>{action} ({len(pages)})</h2><div class='table'><table>"
+            f"<thead><tr><th>Status</th><th>Page</th><th>Notes</th></tr></thead><tbody>{rows}</tbody></table></div>"
+        )
+    missing = count_missing_descriptions(results)
+    if missing:
+        summary.append(
+            f"<tr><td class='count'>{missing}</td><td><b>Write a page description</b>"
+            "<br>Google may show it under the title. These pages are also counted above.</td></tr>"
         )
     template = Path(__file__).with_name("report_template.html").read_text(encoding="utf-8")
     page = (
@@ -194,7 +193,8 @@ def write_report(results, source, report_path):
         .replace("{{date}}", date.today().isoformat())
         .replace("{{labeled}}", str(labeled))
         .replace("{{total}}", str(len(results)))
-        .replace("{{rows}}", "\n".join(rows))
+        .replace("{{summary}}", "\n".join(summary))
+        .replace("{{sections}}", "\n".join(sections))
     )
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(page, encoding="utf-8")
