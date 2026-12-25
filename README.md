@@ -119,11 +119,20 @@ Open `output/report.html` to see the results. It groups your pages by what to do
 | **Fix a broken label** | A label is there, but Google can't use it |
 | **Add a label** | The page looks like an upcoming event, an article or news |
 | **Consider a profile label** | It looks like an About page |
+| **Staff and board bios** | It looks like a page about one team member. A label is allowed, but optional |
 | **Check the event date** | It looks like an event, but the date isn't clear |
 | **Look at by hand** | The page type isn't clear, and it may not need a label |
 | **Leave alone** | A past event, a webinar or a list of pages |
 
-**These are guesses.** They come from the page's address and wording, in English only, so look at a page before you label it.
+It also warns you about problems that affect the whole site:
+
+- **The sitemap is broken or incomplete.** It points to another site, or misses many pages your site links to.
+- **The main address is wrong.** Each page can tell Google its main address, in a hidden line called a canonical tag. The report flags old `http://` addresses and ones that point to another site.
+- **There are no event pages.** The events may be on a different site, so it lists the ones your home page links to.
+
+If your sitemap lists none of your own pages, only your home page gets checked. Fix the sitemap, then run it again.
+
+**The page types are guesses.** They come from the page's address and wording, in English only, so look at a page before you label it.
 
 The check reads the two common label formats, JSON-LD and microdata. It can't see labels that are added after the page loads. If a result surprises you, test that page in the [Rich Results Test](https://search.google.com/test/rich-results).
 

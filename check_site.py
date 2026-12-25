@@ -14,10 +14,12 @@ import urllib.request
 import xml.etree.ElementTree as ElementTree
 from datetime import date
 from pathlib import Path
+from urllib.parse import urljoin
 
 from label_rules import check_label, label_types
 from page_reader import read_page
 from page_type import ACTIONS, DONE, FIX, event_is_over, suggest
+from site_checks import event_notes, main_address_problem, site_name, sitemap_notes
 
 MAX_PAGES = 50
 PAUSE_SECONDS = 1
@@ -26,7 +28,8 @@ NO_DESCRIPTION = "Add a meta description"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; simple-label-checker)"}
 
 
-def check_page(address, page_html, today=None):
+def check_page(address, page_html, today=None, loaded_from=""):
+    """Check one page. loaded_from is its final web address, or empty for a saved file."""
     today = today or date.today()
     reader, labels, problems = read_page(page_html)
     kinds, other_types, tips = [], set(), []
@@ -65,6 +68,9 @@ def check_page(address, page_html, today=None):
         tips.append(NO_DESCRIPTION)
     if not reader.canonical:
         tips.append("Add a canonical tag (the page's main address)")
+    address_problem = main_address_problem(reader.canonical, loaded_from)
+    if address_problem:
+        tips.append(address_problem)
     if reader.is_hidden:
         tips.append("Page is hidden from Google (noindex)")
 
@@ -77,15 +83,19 @@ def check_page(address, page_html, today=None):
         "reason": reason,
         "problems": problems,
         "tips": tips,
+        "canonical": urljoin(loaded_from, reader.canonical),
+        "address_problem": address_problem,
+        "links": [urljoin(loaded_from or reader.canonical, link) for link in reader.links],
     }
 
 
 def download(url):
+    """Return the final address, after any redirects, and the text."""
     if not url.startswith(("http://", "https://")):
         raise ValueError(f"Not a web address: {url}")
     request = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read().decode("utf-8", errors="replace")
+        return response.url, response.read().decode("utf-8", errors="replace")
 
 
 def sitemap_addresses(sitemap_text):
@@ -102,21 +112,29 @@ def sitemap_addresses(sitemap_text):
 
 
 def check_sitemap(sitemap_url):
-    addresses = sitemap_addresses(download(sitemap_url))
+    _, sitemap_text = download(sitemap_url)
+    listed = sitemap_addresses(sitemap_text)
+    # A sitemap should only list its own site. Others are often test copies, so leave those alone.
+    addresses = [address for address in listed if site_name(address) == site_name(sitemap_url)]
+    if listed and not addresses:
+        print("The sitemap doesn't list any pages on this site, so only the home page was checked.")
+        addresses = [urljoin(sitemap_url, "/")]
     if len(addresses) > MAX_PAGES:
         print(f"Checking the first {MAX_PAGES} of {len(addresses)} pages.")
     results = []
     for address in addresses[:MAX_PAGES]:
         try:
-            results.append(check_page(address, download(address)))
+            final_address, page_html = download(address)
+            results.append(check_page(address, page_html, loaded_from=final_address))
         except (urllib.error.URLError, TimeoutError, ValueError) as error:
             results.append({
                 "address": address, "title": "", "status": "Fix", "kinds": [],
                 "action": FIX, "reason": "",
                 "problems": [f"Page didn't load: {error}"], "tips": [],
+                "canonical": "", "address_problem": "", "links": [],
             })
         time.sleep(PAUSE_SECONDS)
-    return results
+    return results, sitemap_notes(sitemap_url, listed, results)
 
 
 def check_folder(folder):
@@ -138,7 +156,9 @@ def count_missing_descriptions(results):
     return sum(NO_DESCRIPTION in result["tips"] for result in results)
 
 
-def print_results(results):
+def print_results(results, notes=()):
+    for note in notes:
+        print(f"\nNOTE: {note}")
     for action, pages in group_by_action(results):
         print(f"\n{action} ({len(pages)}): {ACTIONS[action]}")
         for result in pages:
@@ -168,7 +188,7 @@ def page_row(result):
     )
 
 
-def write_report(results, source, report_path):
+def write_report(results, source, report_path, notes=()):
     labeled = sum(result["status"] == "Labeled" for result in results)
     summary, sections = [], []
     for number, (action, pages) in enumerate(group_by_action(results), start=1):
@@ -187,12 +207,21 @@ def write_report(results, source, report_path):
             f"<tr><td class='count'>{missing}</td><td><b>Write a page description</b>"
             "<br>Google may show it under the title. These pages are also counted above.</td></tr>"
         )
+    wrong_address = sum(bool(result["address_problem"]) for result in results)
+    if wrong_address:
+        summary.append(
+            f"<tr><td class='count'>{wrong_address}</td><td><b>Fix the main address</b>"
+            "<br>The canonical tag should give the same https:// address visitors land on. "
+            "It's often one website setting. These pages are also counted above.</td></tr>"
+        )
+    notes_html = "".join(f"<p class='note'>{html.escape(note)}</p>" for note in notes)
     template = Path(__file__).with_name("report_template.html").read_text(encoding="utf-8")
     page = (
         template.replace("{{source}}", html.escape(source))
         .replace("{{date}}", date.today().isoformat())
         .replace("{{labeled}}", str(labeled))
         .replace("{{total}}", str(len(results)))
+        .replace("{{notes}}", notes_html)
         .replace("{{summary}}", "\n".join(summary))
         .replace("{{sections}}", "\n".join(sections))
     )
@@ -208,16 +237,17 @@ def main():
 
     try:
         if options.source.startswith(("http://", "https://")):
-            results = check_sitemap(options.source)
+            results, notes = check_sitemap(options.source)
         else:
-            results = check_folder(options.source)
+            results, notes = check_folder(options.source), []
     except (urllib.error.URLError, TimeoutError, ValueError) as error:
         sys.exit(f"Couldn't read {options.source}: {error}")
     if not results:
         sys.exit(f"No pages found in {options.source}")
 
-    print_results(results)
-    write_report(results, options.source, Path(options.report))
+    notes += event_notes(results)
+    print_results(results, notes)
+    write_report(results, options.source, Path(options.report), notes)
     print(f"Report saved to {options.report}")
 
 

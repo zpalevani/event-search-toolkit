@@ -35,9 +35,16 @@ The results come grouped by action, most useful first. Treat the page types as g
 | Fix a broken label | Do these first |
 | Add an event, article or news article label | Confirm the type on the page. If many pages share a template, change the template once |
 | Consider a profile label | Only if the page is mainly about one person or organization |
+| Staff and board bios | Optional. Google accepts profile labels on employee pages, but do events and articles first |
 | Check the event date | Find the date on the page or ask the owner. Label it only if it's still to come |
 | Look at by hand | Open the page. Most of these need no label |
 | Leave alone | Past events, webinars and list pages. Speak up if the page shows this guess is wrong |
+
+Read the notes at the top of the results first, because they can change what to do next:
+
+- **Sitemap points to another site or looks incomplete:** tell the owner early. It affects every page. If only the home page was checked, say so, and don't describe the result as the whole site. Don't open or check the other address, because it may be a private test copy.
+- **Main address (canonical tag) problem:** it's often one website setting, so suggest fixing it once for the whole site. If it points to another site, ask whether that's on purpose.
+- **No event pages recognized:** ignore this if the owner doesn't run events. If they do, ask which site has them. The linked sites are only suggestions, and may belong to someone else.
 
 The check can't see labels added after a page loads. Before telling an owner that a whole site has no labels, suggest testing one page in Google's Rich Results Test. The check stops at 50 pages, so say when you've only seen part of a site.
 

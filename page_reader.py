@@ -29,6 +29,7 @@ class PageReader(HTMLParser):
         self.json_labels = []
         self.microdata_labels = []
         self.text_parts = []
+        self.links = []
         self._open_tags = []
 
     @property
@@ -58,7 +59,9 @@ class PageReader(HTMLParser):
         elif tag == "meta" and values.get("property", "").lower() == "og:type":
             self.is_marked_article = content.lower() == "article"
         elif tag == "link" and "canonical" in values.get("rel", "").lower().split():
-            self.canonical = values.get("href", "")
+            self.canonical = values.get("href", "").strip()
+        elif tag == "a" and values.get("href"):
+            self.links.append(values["href"].strip())
         # RDFa is a third, rarer format. Notice it, so the report doesn't claim there's nothing.
         if "typeof" in values and ("schema:" in values["typeof"] or "schema.org" in values.get("vocab", "")):
             self.has_unreadable_labels = True

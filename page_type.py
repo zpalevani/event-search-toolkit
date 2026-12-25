@@ -13,6 +13,7 @@ ADD_EVENT = "Add an event label"
 ADD_ARTICLE = "Add an article label"
 ADD_NEWS = "Add a news article label"
 ADD_PROFILE = "Consider a profile label"
+STAFF_BIO = "Staff and board bios"
 CHECK_DATE = "Check the event date"
 BY_HAND = "Look at by hand"
 LEAVE = "Leave alone"
@@ -26,6 +27,7 @@ ACTIONS = {
     ADD_NEWS: "These look like news or press releases. They may share a template too.",
     ADD_PROFILE: "These look like pages about one person or organization.",
     CHECK_DATE: "These look like event pages, but the date isn't clear. Label them only if the event is still to come.",
+    STAFF_BIO: "These look like pages about one team member. A profile label is allowed here, but it's optional.",
     BY_HAND: "The page type isn't clear. Most pages like this don't need one of these labels.",
     LEAVE: "A label wouldn't help here.",
     DONE: "Nothing required.",
@@ -36,7 +38,23 @@ ONLINE_WORDS = {"webinar", "webinars"}
 NEWS_WORDS = {"press", "press-release", "press-releases", "newsroom", "news"}
 ARTICLE_WORDS = {"article", "articles", "blog", "blogs", "articles-blogs", "post", "posts", "insights"}
 PROFILE_WORDS = {"about", "about-us", "about-me", "our-story"}
+TEAM_WORDS = {"team", "our-team", "management-team", "leadership-team", "staff", "people", "our-people", "board"}
 HOME_WORDS = {"", "home", "index", "homepage"}
+
+# Words that show a short, capitalized title isn't a person's name.
+NOT_NAME_WORDS = {
+    "about", "board", "careers", "center", "centre", "community", "company", "contact", "directors", "event",
+    "events", "home", "leadership", "management", "our", "policies", "products", "programs", "reports", "services",
+    "staff", "team", "us",
+}
+NAME_WORD = re.compile(r"[A-Z][\w.'’-]*")
+PERSON_VERBS = r"(?:is|has|was|joined|serves|brings|leads|oversees|works)"
+# Job titles catch people whose bio doesn't use a pronoun.
+PERSON_SIGNS = re.compile(
+    r"\b(he|she|his|her|they/them|director|president|ceo|cfo|coo|chair|manager|officer|founder|owner|partner|"
+    r"executive|engineer|professional|lawyer|consultant|coordinator|entrepreneur)\b",
+    re.IGNORECASE,
+)
 
 RECAP_PATTERN = re.compile(r"\b(event recap|recap|if you missed us|watch the sessions?|watch session)\b", re.IGNORECASE)
 MONTH_NAMES = [
@@ -76,6 +94,32 @@ def address_parts(address):
     """Split an address into folder names, without the site name or the file ending."""
     path = urlparse(address).path.lower().strip("/")
     return [re.sub(r"\.(html?|php|aspx?)$", "", part) for part in path.split("/")]
+
+
+def is_event_address(address):
+    return bool(EVENT_WORDS & set(address_parts(address)))
+
+
+def person_name(title):
+    """Return the name when a title looks like 'Ana Silva, Director | Company'."""
+    name = re.split(r"\s[|–—-]\s|,", title)[0].removeprefix("Dr. ").strip()
+    words = name.split()
+    looks_like_name = 2 <= len(words) <= 4 and all(NAME_WORD.fullmatch(word) for word in words)
+    if looks_like_name and not NOT_NAME_WORDS & {word.lower() for word in words}:
+        return name
+    return ""
+
+
+def is_bio(folders, title, text):
+    name = person_name(title)
+    if not name:
+        return False
+    if folders & TEAM_WORDS:
+        return True
+    # Look for "Ana Silva is", "Ana (she/her) is" or "Silva joined", then a sign that it's a person.
+    words = "|".join(re.escape(word) for word in {name, name.split()[0], name.split()[-1]})
+    sentence = re.search(rf"\b(?:{words})(?:\s\([^)]{{2,20}}\))?,?\s(?:[\w.]+,\s)?{PERSON_VERBS}\b", text)
+    return bool(sentence and PERSON_SIGNS.search(text[sentence.start():sentence.end() + 200]))
 
 
 def readable(day):
@@ -125,4 +169,6 @@ def suggest(address, title, text, is_marked_article, today):
         return ADD_ARTICLE, "The address or page settings say article"
     if last in PROFILE_WORDS:
         return ADD_PROFILE, "Looks like an About page"
+    if is_bio(folders, title, text):
+        return STAFF_BIO, "Looks like a page about one person"
     return BY_HAND, "No clear sign of an event, article or profile"
