@@ -8,16 +8,30 @@ Usage:
 import argparse
 import csv
 import html
+import io
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from label_rules import check_label, parse_date
 
+PROFILE_TYPES = ("Person", "Organization")
+
 
 def remove_empty(data):
     return {key: value for key, value in data.items() if value not in ("", None, [], {})}
+
+
+def read_text(path):
+    """Read a file saved by Excel or a text editor."""
+    content = Path(path).read_bytes()
+    try:
+        return content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        # Excel's plain "CSV" option on Windows saves accents in this older format.
+        return content.decode("cp1252")
 
 
 def label_script(label):
@@ -68,7 +82,7 @@ def profile_label(profile):
         "@type": "ProfilePage",
         "dateModified": profile.get("date_modified"),
         "mainEntity": remove_empty({
-            "@type": "Person",
+            "@type": profile.get("type"),
             "name": profile.get("name"),
             "url": profile.get("url"),
             "description": profile.get("description"),
@@ -79,7 +93,9 @@ def profile_label(profile):
 
 
 def page_name(event_name):
-    return re.sub(r"[^a-z0-9]+", "-", event_name.lower()).strip("-") or "event"
+    # Splits "é" into "e" plus an accent, so "Café" becomes "cafe" and not "caf".
+    plain_name = unicodedata.normalize("NFKD", event_name).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", plain_name.lower()).strip("-") or "event"
 
 
 def event_page(row, label, is_sample):
@@ -117,8 +133,8 @@ def event_page(row, label, is_sample):
 
 
 def make_events(csv_path, output_folder, is_sample):
-    with open(csv_path, encoding="utf-8-sig", newline="") as file:
-        rows = [{key: (value or "").strip() for key, value in row.items() if key} for row in csv.DictReader(file)]
+    reader = csv.DictReader(io.StringIO(read_text(csv_path), newline=""))
+    rows = [{key: (value or "").strip() for key, value in row.items() if key} for row in reader]
 
     output_folder.mkdir(parents=True, exist_ok=True)
     made, used_names = 0, set()
@@ -138,7 +154,11 @@ def make_events(csv_path, output_folder, is_sample):
 
 
 def make_profile(json_path, output_folder):
-    label = profile_label(json.loads(Path(json_path).read_text(encoding="utf-8")))
+    profile = json.loads(read_text(json_path))
+    # Guessing here could tell Google that a business is a person, so ask instead.
+    if profile.get("type") not in PROFILE_TYPES:
+        sys.exit('Profile not saved: add "type": "Person" for yourself, or "type": "Organization" for a business.')
+    label = profile_label(profile)
     _, problems, tips = check_label(label)
     if problems:
         sys.exit("Profile not saved: " + "; ".join(problems))
@@ -165,7 +185,7 @@ def main():
             make_profile(options.source, Path(options.output or "output"))
     except KeyError as error:
         sys.exit(f"The CSV is missing a column: {error}. Compare it with examples/events.csv")
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, ValueError) as error:
         sys.exit(f"Couldn't read {options.source}: {error}")
 
 

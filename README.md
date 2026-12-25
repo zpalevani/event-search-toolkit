@@ -74,6 +74,13 @@ cd event-search-toolkit
 
 No Git? Click the green **Code** button on GitHub, choose **Download ZIP**, unzip it, and open a terminal in that folder.
 
+**New to the terminal?** It's a window where you type commands instead of clicking. You paste one line, press Enter, and read what comes back.
+
+- **Windows:** open the toolkit folder in File Explorer, right-click an empty area and choose **Open in Terminal**.
+- **Mac:** open the **Terminal** app, type `cd` and a space, drag the toolkit folder into the window, and press Enter. If `python` isn't found, use `python3`.
+
+To check that Python is ready, run `python --version`. You should see 3.11 or higher.
+
 ### 2. Check your site
 
 You need your **sitemap**, a file that lists your pages. It's usually your address plus `/sitemap.xml`.
@@ -108,13 +115,13 @@ Write times like `2027-03-10T18:00-05:00`. The last part is the time zone, and i
 
 ### 4. Create a profile label
 
-Edit `examples/profile.json` with your own name and links, then run:
+Edit `examples/profile.json` with your own name and links. Set `type` to `Person` if the page is about you, or `Organization` if it's about a business. The script won't guess, because the wrong one gives Google wrong information. Then run:
 
 ```
 python make_labels.py profile examples/profile.json
 ```
 
-Paste the contents of `output/profile-label.html` inside the `<head>` of your About page. A homepage works too, if the page is mainly about you.
+Paste the contents of `output/profile-label.html` inside the `<head>` of your About page. A homepage works too, if the page is mainly about you. For a shop, use the About page, because Google says a store's main homepage isn't a profile.
 
 ### 5. Test it with Google before you publish
 

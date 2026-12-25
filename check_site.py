@@ -125,9 +125,15 @@ def download(url):
 
 
 def sitemap_addresses(sitemap_text):
-    root = ElementTree.fromstring(sitemap_text)
+    not_a_sitemap = "That isn't a sitemap. Try your address with /sitemap.xml at the end."
+    try:
+        root = ElementTree.fromstring(sitemap_text)
+    except ElementTree.ParseError:
+        raise ValueError(not_a_sitemap) from None
     if root.tag.endswith("sitemapindex"):
         raise ValueError("This sitemap only lists other sitemaps. Pass one of those instead.")
+    if not root.tag.endswith("urlset"):
+        raise ValueError(not_a_sitemap)
     return [node.text.strip() for node in root.iter() if node.tag.endswith("}loc") and node.text]
 
 
@@ -149,6 +155,8 @@ def check_sitemap(sitemap_url):
 
 
 def check_folder(folder):
+    if not Path(folder).is_dir():
+        raise ValueError("There's no folder with that name. For a website, start the address with https://")
     return [
         check_page(path.name, path.read_text(encoding="utf-8"))
         for path in sorted(Path(folder).glob("*.html"))
@@ -203,7 +211,7 @@ def main():
             results = check_sitemap(options.source)
         else:
             results = check_folder(options.source)
-    except (urllib.error.URLError, TimeoutError, ValueError, ElementTree.ParseError) as error:
+    except (urllib.error.URLError, TimeoutError, ValueError) as error:
         sys.exit(f"Couldn't read {options.source}: {error}")
     if not results:
         sys.exit(f"No pages found in {options.source}")
