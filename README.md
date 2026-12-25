@@ -162,9 +162,11 @@ Don't want to touch a terminal? The toolkit includes a **skill**: a plain-text f
 git clone https://github.com/zpalevani/event-search-toolkit.git "$HOME/.claude/skills/event-search-toolkit"
 ```
 
-Then start a new session in your website's folder and ask in your own words:
+Then start a new session in your website's folder and ask for the skill by name:
 
-> Check my site at https://your-site.com and tell me what Google can't understand. I also have a workshop on March 20, 2027, 1 to 4 p.m., at our studio.
+> Use the event-search-toolkit skill to check my site at https://your-site.com and tell me what Google can't understand. I also have a workshop on March 20, 2027, 1 to 4 p.m., at our studio.
+
+**Why name it?** The skill can start by itself, but when I asked my own setup to "check my site", a different SEO skill answered instead. Naming it avoids the mix-up.
 
 Using a different agent? Give it this folder and ask it to follow `SKILL.md`. It needs to be able to run Python.
 
