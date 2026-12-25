@@ -29,11 +29,11 @@ It also fits if you:
 ## Bottom line
 
 - **The check works.** It read all 7 pages on my site and found 3 with labels and 4 without.
-- **One label was worth adding.** On a test copy of my site, a profile label on the homepage took me from 3 of 7 to 4 of 7.
-- **Google accepts the labels.** A sample event and my homepage profile both came back valid in Google's Rich Results Test.
+- **One label was worth adding.** I put a profile label on my homepage, and my live site went from 3 of 7 to 4 of 7.
+- **Google accepts the labels.** A sample event and my live homepage both came back valid in Google's Rich Results Test.
 - **The event part has only been tested with sample events.** I haven't used it on a real event yet.
 - **The other three pages can stay as they are.** They're interactive tools, not events, articles or profiles. A wrong label is worse than no label.
-- **I don't have traffic results yet.** The new label isn't on my live site. When I have real numbers, they'll go here, good or bad.
+- **I don't have traffic results yet.** The label went live on December 25, 2026, so it's too early to tell. When I have real numbers, they'll go here, good or bad.
 
 ---
 
@@ -147,23 +147,22 @@ python compare_search.py examples/sample-before.csv examples/sample-after.csv
 
 | | Pages with a working label |
 |---|---|
-| My live site, December 25, 2026 | 3 of 7 |
-| Test copy with a profile label added | 4 of 7 |
-| My live site, after adding the label to my homepage | TBD |
+| My live site, before | 3 of 7 |
+| My live site, after adding the label to my homepage | 4 of 7 |
 | Change in clicks and impressions | TBD |
 
-![Report showing 4 of 7 pages with a working label on a test copy](docs/screenshots/site-check-test-copy.png)
+![Report showing 4 of 7 pages with a working label](docs/screenshots/site-check-after.png)
 
-*The test copy on my laptop, not my live site.*
+*My live site after the change. Both checks ran on December 25, 2026.*
 
 ### What Google's test said
 
-I pasted each label into the [Rich Results Test](https://search.google.com/test/rich-results) on December 25, 2026, inside a short test page.
+I ran the [Rich Results Test](https://search.google.com/test/rich-results) on December 25, 2026. For the event, I pasted the label in a short test page. For the profile, Google read my live homepage.
 
 | Label | Result | Notes |
 |---|---|---|
 | Sample event | Valid | 4 optional details missing: performer, organizer link, ticket availability and ticket sale date |
-| My homepage profile | Valid | No issues |
+| My live homepage profile | Valid | No issues |
 
 ![Google's Rich Results Test showing one valid profile page item](docs/screenshots/google-test-profile.jpg)
 
