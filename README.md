@@ -1,10 +1,20 @@
 # Event Search Toolkit
 
-**Find out which pages on your website Google has to guess about, and fix them.**
+**Find out which pages on your website are missing the hidden tags Google reads, and what to fix first.**
 
 By [Zara Palevani](https://zarapalevani.com/)
 
-In a startup, the website often lands on the desk of someone in operations. This is for that person. It checks your pages, creates the missing search labels, and helps you compare your search numbers before and after. Let an AI agent run it, or run it yourself. It's free, and it only needs Python.
+In a startup, the website often lands on the desk of someone in operations. This is for that person.
+
+It checks your site against Google's published rules for **structured data**, the hidden tags that tell Google what a page is about. I call them **labels**. Then it:
+
+- **sorts your pages into a to-do list**, with the most useful fixes first
+- **tells you which pages to leave alone**, because not every page needs a label
+- **warns you about site-wide problems**, like a broken sitemap
+- **helps you create the missing labels** for events and profiles
+- **compares your search numbers** before and after
+
+Let an AI agent run it, or run it yourself. It's free, and it only needs Python.
 
 **Start here:** [Let an AI agent do it](#let-an-ai-agent-do-it) · [Try it yourself](#try-it-yourself)
 
@@ -16,10 +26,11 @@ In a startup, the website often lands on the desk of someone in operations. This
 
 ## Is this for you?
 
-**If you run a small website, portfolio or event page, and you publish good work but can't tell whether Google understands it, this is for you.**
+**If you look after a website and can't tell whether Google understands it, this is for you.** It could be a startup's site, a small business, a portfolio or an event page.
 
 It also fits if you:
 
+- inherited a website and don't know what shape it's in
 - host talks, workshops or meetups and want them to be eligible for Google's event listings
 - keep your events in a spreadsheet and don't want to write code for each one
 - want to see what's missing before you pay for an SEO tool
@@ -36,21 +47,21 @@ A person can look at an event page and spot the date, the venue and the price. T
 
 **Structured data** fixes that. It's a small hidden label in the page's code that says "this is an event, it starts at 6 p.m., it's at this address." Visitors never see it. Google does.
 
-The catch is that a missing or broken label is invisible too. Your page looks perfectly fine, so nothing tells you there's a problem.
+The catch is that a missing or broken label is invisible too. Your page looks perfectly fine, so nothing tells you there's a problem. The same goes for a sitemap that lists the wrong pages, or a page that gives Google an old address.
 
 ## The solution
 
 | Step | Script | What it does |
 |---|---|---|
-| 1. Check | `check_site.py` | Reads your pages, finds the labels, and groups what's left into a short to-do list |
+| 1. Check | `check_site.py` | Finds missing and broken labels, suggests what each page is, and groups the work into a to-do list. Also checks your sitemap and main addresses |
 | 2. Create | `make_labels.py` | Turns a spreadsheet of events, or a short profile, into labels |
 | 3. Compare | `compare_search.py` | Puts two Search Console exports side by side |
 
 ## Scope
 
-**Covered:** events, articles and personal profiles, on sites of up to 50 pages.
+**Covered:** events, articles, and profiles of people or organizations. It checks up to 50 pages at a time, so on a bigger site you see a sample.
 
-**Not covered:** products, recipes, ticket sales, or a live connection to Search Console. The scripts never change your website. You decide what gets published.
+**Not covered:** products, recipes and the other label types Google supports, ticket sales, or a live connection to Search Console. The scripts check article labels but don't create them. The AI agent can write those for you. The scripts never change your website. You decide what gets published.
 
 ---
 
@@ -80,7 +91,7 @@ Prefer to do it by hand? Follow [Try it yourself](#try-it-yourself).
 | Turns "March 20, 1 to 4 p.m." into the format Google reads | Approve the change before it goes live |
 | Creates the labels and checks them | Run Google's test and request indexing |
 
-**Read what it made before you publish.** Agents can get things wrong. I [tested this one with trick requests](MY_TEST.md#testing-the-agent-skill), and it made one mistake that I've since fixed.
+**Read what it made before you publish.** Agents can get things wrong. I [tested this one with trick requests](MY_TEST.md#testing-the-agent-skill), and it made one mistake that I've since fixed. That was before I added the to-do list and the site-wide checks, so I haven't tested how it explains those yet.
 
 ---
 
@@ -106,7 +117,7 @@ To check that Python is ready, run `python --version`. You should see 3.11 or hi
 
 ### 2. Check your site
 
-You need your **sitemap**, a file that lists your pages. It's usually your address plus `/sitemap.xml`.
+You need your **sitemap**, a file that lists your pages. It's usually your address plus `/sitemap.xml`. If the tool says your sitemap only lists other sitemaps, open it in your browser and use one of the addresses inside.
 
 ```
 python check_site.py https://your-site.com/sitemap.xml
@@ -231,7 +242,7 @@ If the last crawl is still older than your change, give it more time.
 
 ### Once a month
 
-- Run the check again and fix anything marked **Fix**.
+- Run the check again. Start with any warnings at the top, then **Fix a broken label**.
 - Look in Search Console for new errors.
 - Compare your search numbers, using two date ranges of the same length.
 
@@ -242,11 +253,14 @@ If the last crawl is still older than your change, give it more time.
 - **Online-only events don't count.\*** Google's event listings need a physical place ([why](#is-this-for-you)). Invite-only and members-only events don't qualify either.
 - **Every event needs its own page.** One page listing all your talks won't work for event listings.
 - **Labels don't guarantee anything.** They make a page eligible. Google still decides what to show.
-- **7 of 7 isn't the goal.** The right label on the right page is.
+- **A perfect score isn't the goal.** The right label on the right page is.
+- **This isn't Google's verdict.** The check follows Google's published rules, but the [Rich Results Test](https://search.google.com/test/rich-results) has the final say.
 
 ## What's been tested
 
-The checker and the profile label work on a live site, and Google's Rich Results Test accepted both the profile and a sample event. It hasn't been used on a real event yet, and I don't have traffic results yet. The details are in [My test](MY_TEST.md).
+- **On my own site:** the checker and the profile label work, and Google's Rich Results Test accepted both the profile and a sample event. The details are in [My test](MY_TEST.md).
+- **On larger company sites:** I only ran the checker. That's where the to-do list, the staff bio group and the sitemap warnings came from.
+- **Not yet:** I haven't used it to publish a real event, and I don't have traffic results.
 
 ## The honest trade-off
 
