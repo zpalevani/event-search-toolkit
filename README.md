@@ -143,6 +143,7 @@ Open `output/report.html` to see the results. It groups your pages by what to do
 | Group | What it means |
 |---|---|
 | **Fix a broken label** | A label is there, but Google can't use it |
+| **Page didn't load** | The page is missing, or the site refused the checker. Its label wasn't checked |
 | **Add a label** | The page looks like an upcoming event, an article or news |
 | **Consider a profile label** | It looks like an About page |
 | **Staff and board bios** | It looks like a page about one team member. A label is allowed, but optional |

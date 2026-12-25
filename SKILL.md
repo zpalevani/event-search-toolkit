@@ -33,6 +33,7 @@ The results come grouped by action, most useful first. Treat the page types as g
 | Group | What to do |
 |---|---|
 | Fix a broken label | Do these first |
+| Page didn't load | Not a label problem. Missing pages: fix the address or the sitemap. Refused: don't try to get around it. Ask the owner for a folder of saved `.html` pages |
 | Add an event, article or news article label | Confirm the type on the page. If many pages share a template, change the template once |
 | Consider a profile label | Only if the page is mainly about one person or organization |
 | Staff and board bios | Optional. Google accepts profile labels on employee pages, but do events and articles first |

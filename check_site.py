@@ -18,7 +18,7 @@ from urllib.parse import urljoin
 
 from label_rules import check_label, label_types
 from page_reader import read_page
-from page_type import ACTIONS, DONE, FIX, event_is_over, suggest
+from page_type import ACTIONS, DONE, FIX, NOT_LOADED, event_is_over, suggest
 from site_checks import event_notes, main_address_problem, site_name, sitemap_notes
 
 MAX_PAGES = 50
@@ -89,6 +89,21 @@ def check_page(address, page_html, today=None, loaded_from=""):
     }
 
 
+def explain_error(error):
+    """Turn a loading error into plain words. The code stays in, so a web team can look it up."""
+    code = getattr(error, "code", None)
+    if code in (404, 410):
+        return f"This page doesn't exist (error {code}). Fix the address, or take it off the sitemap"
+    if code in (401, 403, 429):
+        return (
+            f"The site refused this checker (error {code}). It may block automated tools, "
+            "which doesn't mean Google is blocked. Try a folder of saved pages instead"
+        )
+    if code and code >= 500:
+        return f"The website had a problem (error {code}). Try again later"
+    return str(error)
+
+
 def download(url):
     """Return the final address, after any redirects, and the text."""
     if not url.startswith(("http://", "https://")):
@@ -128,9 +143,9 @@ def check_sitemap(sitemap_url):
             results.append(check_page(address, page_html, loaded_from=final_address))
         except (urllib.error.URLError, TimeoutError, ValueError) as error:
             results.append({
-                "address": address, "title": "", "status": "Fix", "kinds": [],
-                "action": FIX, "reason": "",
-                "problems": [f"Page didn't load: {error}"], "tips": [],
+                "address": address, "title": "", "status": "Not loaded", "kinds": [],
+                "action": NOT_LOADED, "reason": "",
+                "problems": [explain_error(error)], "tips": [],
                 "canonical": "", "address_problem": "", "links": [],
             })
         time.sleep(PAUSE_SECONDS)
@@ -241,7 +256,7 @@ def main():
         else:
             results, notes = check_folder(options.source), []
     except (urllib.error.URLError, TimeoutError, ValueError) as error:
-        sys.exit(f"Couldn't read {options.source}: {error}")
+        sys.exit(f"Couldn't read {options.source}: {explain_error(error)}")
     if not results:
         sys.exit(f"No pages found in {options.source}")
 

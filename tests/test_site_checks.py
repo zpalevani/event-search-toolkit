@@ -1,6 +1,7 @@
 import sys
 import tempfile
 import unittest
+import urllib.error
 from datetime import date
 from pathlib import Path
 from unittest import mock
@@ -9,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import check_site
 import page_type
-from check_site import check_page, check_sitemap, write_report
+from check_site import check_page, check_sitemap, explain_error, write_report
 from page_type import suggest
 from site_checks import event_notes, main_address_problem, sitemap_notes
 
@@ -83,6 +84,32 @@ class Sitemap(unittest.TestCase):
             results, notes = check_sitemap(SITE + "/sitemap.xml")
         self.assertEqual(loaded, [SITE + "/sitemap.xml", SITE + "/"])
         self.assertEqual((len(results), len(notes)), (1, 1))
+
+
+class PagesThatDoNotLoad(unittest.TestCase):
+    def error(self, code):
+        return urllib.error.HTTPError(SITE, code, "Reason", {}, None)
+
+    def test_errors_are_explained(self):
+        cases = {404: "doesn't exist", 410: "doesn't exist", 403: "refused", 429: "refused", 503: "Try again later"}
+        for code, expected in cases.items():
+            message = explain_error(self.error(code))
+            self.assertIn(expected, message)
+            self.assertIn(str(code), message)
+        self.assertEqual(explain_error(ValueError("Not a sitemap")), "Not a sitemap")
+
+    def test_a_dead_link_is_not_called_a_broken_label(self):
+        def fake_download(url):
+            if url.endswith("sitemap.xml"):
+                return url, (
+                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                    f"<url><loc>{SITE}/gone</loc></url></urlset>"
+                )
+            raise self.error(404)
+
+        with mock.patch.object(check_site, "download", fake_download), mock.patch.object(check_site, "PAUSE_SECONDS", 0):
+            results, _ = check_sitemap(SITE + "/sitemap.xml")
+        self.assertEqual((results[0]["action"], results[0]["status"]), (page_type.NOT_LOADED, "Not loaded"))
 
 
 class MissingEvents(unittest.TestCase):

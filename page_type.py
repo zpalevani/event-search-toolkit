@@ -9,6 +9,7 @@ from datetime import date, datetime
 from urllib.parse import urlparse
 
 FIX = "Fix a broken label"
+NOT_LOADED = "Page didn't load"
 ADD_EVENT = "Add an event label"
 ADD_ARTICLE = "Add an article label"
 ADD_NEWS = "Add a news article label"
@@ -22,6 +23,7 @@ DONE = "Already labeled"
 # In the order the report shows them, most useful first.
 ACTIONS = {
     FIX: "A label is there, but Google can't use it as it is.",
+    NOT_LOADED: "This tool couldn't open these pages, so their labels weren't checked.",
     ADD_EVENT: "These look like upcoming events. Confirm each one is in person and open to the public.",
     ADD_ARTICLE: "These look like articles. Pages like this often share a template, so one change may cover many.",
     ADD_NEWS: "These look like news or press releases. They may share a template too.",
