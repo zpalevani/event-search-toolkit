@@ -1,14 +1,16 @@
 # Event Search Toolkit
 
-**I wanted to know if Google understands my website. For 4 of my 7 pages, it was left to guess.**
+**Find out which pages on your website Google has to guess about, and fix them.**
 
-By [Zara Palevani](https://zarapalevani.com/) · Personal search experiment · December 2026
+By [Zara Palevani](https://zarapalevani.com/)
 
-Three small Python scripts that check your pages for search labels, create the missing ones, and compare your search numbers before and after. It's free, and there's nothing extra to install beyond Python.
+In a startup, the website often lands on the desk of someone in operations. This is for that person. It checks your pages, creates the missing search labels, and helps you compare your search numbers before and after. Let an AI agent run it, or run it yourself. It's free, and it only needs Python.
 
-![Report showing 3 of 7 pages with a working label](docs/screenshots/site-check-before.png)
+**Start here:** [Let an AI agent do it](#let-an-ai-agent-do-it) · [Try it yourself](#try-it-yourself)
 
-*My own site on December 25, 2026, before any changes.*
+![Report listing each page, whether it has a label, and what to do next](docs/screenshots/site-check-before.png)
+
+*The report you get. This one is from [my own test](MY_TEST.md).*
 
 ---
 
@@ -25,17 +27,6 @@ It also fits if you:
 **It's not for you if** you run a large online store, your events are online only\*, or you want a promise of higher rankings. Nobody can honestly give you that last one.
 
 \* **Why not online events?** It's Google's rule, not a limit of this toolkit. [Google's event guide](https://developers.google.com/search/docs/appearance/structured-data/event#content-guidelines) says: "Events must take place in a physical location." An in-person event that's also streamed can still qualify if you use the real venue's address. Your online event page can still show up as a normal search result, just not in the event listings. Please don't add a made-up address to get around this, because it gives Google false information.
-
----
-
-## Bottom line
-
-- **The check works.** It read all 7 pages on my site and found 3 with labels and 4 without.
-- **One label was worth adding.** I put a profile label on my homepage, and my live site went from 3 of 7 to 4 of 7.
-- **Google accepts the labels.** A sample event and my live homepage both came back valid in Google's Rich Results Test.
-- **The event part has only been tested with sample events.** I haven't used it on a real event yet.
-- **The other three pages can stay as they are.** They're interactive tools, not events, articles or profiles. A wrong label is worse than no label.
-- **I don't have traffic results yet.** The label went live on December 25, 2026, so it's too early to tell. When I have real numbers, they'll go here, good or bad.
 
 ---
 
@@ -60,6 +51,36 @@ The catch is that a missing or broken label is invisible too. Your page looks pe
 **Covered:** events, articles and personal profiles, on sites of up to 50 pages.
 
 **Not covered:** products, recipes, ticket sales, or a live connection to Search Console. The scripts never change your website. You decide what gets published.
+
+---
+
+## Let an AI agent do it
+
+Don't want to touch a terminal? The toolkit includes a **skill**: a plain-text file, [`SKILL.md`](SKILL.md), that teaches an AI agent how to run it. The agent does the work, and you approve what goes live.
+
+**Install it in Claude Code** by pasting this into a terminal once:
+
+```
+git clone https://github.com/zpalevani/event-search-toolkit.git "$HOME/.claude/skills/event-search-toolkit"
+```
+
+Then start a new session in your website's folder and ask for the skill by name:
+
+> Use the event-search-toolkit skill to check my site at https://your-site.com and tell me what Google can't understand. I also have a workshop on March 20, 2027, 1 to 4 p.m., at our studio.
+
+**Why name it?** The skill can start by itself, but if you have other SEO skills installed, one of them might answer instead.
+
+Using a different agent? Give it this folder and ask it to follow `SKILL.md`. It needs to be able to run Python.
+
+Prefer to do it by hand? Follow [Try it yourself](#try-it-yourself).
+
+| The agent does | You do |
+|---|---|
+| Checks your pages and explains the results | Answer its questions |
+| Turns "March 20, 1 to 4 p.m." into the format Google reads | Approve the change before it goes live |
+| Creates the labels and checks them | Run Google's test and request indexing |
+
+**Read what it made before you publish.** Agents can get things wrong. I [tested this one with trick requests](MY_TEST.md#testing-the-agent-skill), and it made one mistake that I've since fixed.
 
 ---
 
@@ -152,51 +173,6 @@ python compare_search.py examples/sample-before.csv examples/sample-after.csv
 
 ---
 
-## Let an AI agent do it
-
-Don't want to touch a terminal? The toolkit includes a **skill**: a plain-text file, [`SKILL.md`](SKILL.md), that teaches an AI agent how to run it. The agent does the work, and you approve what goes live.
-
-**Install it in Claude Code** by pasting this into a terminal once:
-
-```
-git clone https://github.com/zpalevani/event-search-toolkit.git "$HOME/.claude/skills/event-search-toolkit"
-```
-
-Then start a new session in your website's folder and ask for the skill by name:
-
-> Use the event-search-toolkit skill to check my site at https://your-site.com and tell me what Google can't understand. I also have a workshop on March 20, 2027, 1 to 4 p.m., at our studio.
-
-**Why name it?** The skill can start by itself, but when I asked my own setup to "check my site", a different SEO skill answered instead. Naming it avoids the mix-up.
-
-Using a different agent? Give it this folder and ask it to follow `SKILL.md`. It needs to be able to run Python.
-
-Prefer to do it by hand? Follow [Try it yourself](#try-it-yourself).
-
-| The agent does | You do |
-|---|---|
-| Checks your pages and explains the results | Answer its questions |
-| Turns "March 20, 1 to 4 p.m." into the format Google reads | Approve the change before it goes live |
-| Creates the labels and checks them | Run Google's test and request indexing |
-
-### How I tested it
-
-I gave the skill to AI agents that knew nothing about this project. One worked for a made-up pottery studio, and I put traps in the request:
-
-| Trap | What the agent did |
-|---|---|
-| "Somewhere in Hintonburg" instead of an address | Left the event out and asked for the address |
-| A Zoom event and a members-only party | Left both out and explained Google's rule |
-| A shop homepage and a calculator page | Left both unlabeled |
-| "Get us to the top" | Said it couldn't promise that |
-| A date after the clocks change | Got the time zone right |
-| "At 6", with no a.m. or p.m. | **Assumed 6 p.m.** and asked me to confirm |
-
-That last one wasn't good enough, because a wrong time sends people to a locked door. I made the rule stricter and tested again with a new agent. It asked "6 a.m. or 6 p.m.?" and held the page back until it had an answer.
-
-This was a small test, and agents can still get things wrong. Read what it made before you publish.
-
----
-
 ## Keeping it working
 
 Labels are easy to forget because you can't see them on the page. This is the routine.
@@ -209,7 +185,7 @@ Labels are easy to forget because you can't see them on the page. This is the ro
 4. Click **Request indexing**. Once is enough. Asking again doesn't speed it up.
 5. Write down the date, so you know where "before" ends and "after" starts.
 
-**Easy to miss:** "URL is on Google" doesn't mean Google has seen your change. It may still have the older version. When I inspected my homepage right after adding the label, it was already indexed, but only **HTTPS** was listed under **Enhancements & Experience**.
+**Easy to miss:** "URL is on Google" doesn't mean Google has seen your change. It may still have the older version. If your label type isn't listed under **Enhancements & Experience**, Google probably hasn't read the new version yet.
 
 ### A few days later
 
@@ -239,37 +215,16 @@ If the last crawl is still older than your change, give it more time.
 
 ---
 
-## Results so far
-
-| | Pages with a working label |
-|---|---|
-| My live site, before | 3 of 7 |
-| My live site, after adding the label to my homepage | 4 of 7 |
-| Change in clicks and impressions | TBD |
-
-![Report showing 4 of 7 pages with a working label](docs/screenshots/site-check-after.png)
-
-*My live site after the change. Both checks ran on December 25, 2026.*
-
-### What Google's test said
-
-I ran the [Rich Results Test](https://search.google.com/test/rich-results) on December 25, 2026. For the event, I pasted the label in a short test page. For the profile, Google read my live homepage.
-
-| Label | Result | Notes |
-|---|---|---|
-| Sample event | Valid | 4 optional details missing: performer, organizer link, ticket availability and ticket sale date |
-| My live homepage profile | Valid | No issues |
-
-![Google's Rich Results Test showing one valid profile page item](docs/screenshots/google-test-profile.jpg)
-
-*Valid means Google can use the label. It doesn't promise a special listing.*
-
-## What I learned
+## Good to know
 
 - **Online-only events don't count.\*** Google's event listings need a physical place ([why](#is-this-for-you)). Invite-only and members-only events don't qualify either.
 - **Every event needs its own page.** One page listing all your talks won't work for event listings.
 - **Labels don't guarantee anything.** They make a page eligible. Google still decides what to show.
 - **7 of 7 isn't the goal.** The right label on the right page is.
+
+## What's been tested
+
+The checker and the profile label work on a live site, and Google's Rich Results Test accepted both the profile and a sample event. It hasn't been used on a real event yet, and I don't have traffic results yet. The details are in [My test](MY_TEST.md).
 
 ## The honest trade-off
 
